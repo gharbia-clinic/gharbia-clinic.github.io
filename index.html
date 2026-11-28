@@ -25,6 +25,11 @@ aside nav button:hover{background:rgba(255,255,255,.12)}
 aside nav button.active{background:#fff; color:var(--blue-dark); font-weight:700}
 aside nav button .ic{width:20px; text-align:center}
 main{flex:1; padding:18px 22px; max-width:calc(100% - 230px)}
+.demobanner{display:none; align-items:flex-start; gap:8px; background:linear-gradient(135deg,#fff7e0,#ffeec2); border:1px solid var(--gold); color:#6b5300; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:.85rem; font-weight:600; line-height:1.6}
+.demobanner.show{display:flex}
+.demobanner svg{width:18px;height:18px;flex-shrink:0;margin-top:2px}
+.demobanner .db-close{margin-inline-start:auto;background:none;border:none;color:#6b5300;cursor:pointer;padding:2px}
+.demobanner .db-close svg{width:15px;height:15px}
 .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:10px; flex-wrap:wrap}
 .topbar h1{font-size:1.35rem; color:var(--blue-dark)}
 .topbar h1 small{display:block; font-size:.75rem; color:var(--muted); font-weight:400}
@@ -152,6 +157,7 @@ b svg{width:14px;height:14px;vertical-align:-2px}
     <nav id="nav"></nav>
   </aside>
   <main>
+    <div class="demobanner" id="demoBanner"></div>
     <div class="topbar"><h1 id="pageTitle"></h1><div class="btnrow" id="topActions" style="margin:0"></div></div>
     <div id="view"></div>
   </main>
@@ -196,6 +202,8 @@ async function loadAll(){
   S.files=await dbGetAll('files');
   const st=await dbGetAll('settings');
   S.clinic=st.find(x=>x.id==='clinic')||null;
+  const meta=st.find(x=>x.id==='meta')||{};
+  S.demo=!!meta.demo;
   S.wa=st.find(x=>x.id==='whatsapp')||{id:'whatsapp',mode:'sim',token:'',phoneId:'',cc:'20',tpl_confirm:'مرحباً {الاسم}، تم تأكيد حجزك في {العيادة} يوم {التاريخ} الساعة {الوقت}. نتشرف بزيارتك.',tpl_turn:'مرحباً {الاسم}، دورك اقترب في {العيادة}. برجاء التواجد بمنطقة الانتظار.',tpl_tests:'مرحباً {الاسم}، برجاء عمل الأشعة/التحاليل المطلوبة وإحضارها في الزيارة القادمة. {العيادة}.',tpl_follow:'مرحباً {الاسم}، نطمئن عليك بعد زيارتك لـ {العيادة}. لو عندك أي استفسار عن الروشتة أو التعليمات رد على الرسالة.'};
 }
 async function saveSetting(obj){await dbPut('settings',obj);}
@@ -302,6 +310,7 @@ const DEFAULT_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAADLCAIAAA
 async function seedDemo(){
   const clinic={id:'clinic',name:'عيادة د سيد عبدالوهاب غربية',spec:'جراحة العظام والمفاصل',doctor:'د سيد عبدالوهاب غربية',title:'استشارى جراحة العظام والمفاصل - زميل الكلية الملكية للجراحين بانجلترا',address:'فيلا 77 شارع 104 المعادى',branches:'',phones:'01000610405',website:'',logo:DEFAULT_LOGO};
   await saveSetting(clinic);
+  await saveSetting({id:'meta',demo:true});
   const drugs=seedDrugs();for(const d of drugs)await dbPut('drugs',d);
   const p1={id:uid(),name:'محمد عبد الله حسن',phone:'01012345678',age:52,sex:'ذكر',address:'طنطا - الغربية',created:todayISO(),chronic:'سكر، ضغط',surgeries:'قسطرة قلب 2020',allergies:'',meds:'جلوكوفاج 850، كونكور 5',injuries:''};
   const p2={id:uid(),name:'سعاد إبراهيم خليل',phone:'01123456789',age:64,sex:'أنثى',address:'المحلة - الغربية',created:todayISO(),chronic:'ضغط، قولون',surgeries:'',allergies:'بنسلين',meds:'',injuries:'سقوط من السلم 2022'};
@@ -365,6 +374,12 @@ const NAV=[
 ];
 const IC={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',clipboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>',pill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>',money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',printer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',block:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'};
 function buildNav(){$('#nav').innerHTML=NAV.map(n=>'<button data-s="'+n.id+'" onclick="go(\''+n.id+'\')" class="'+(CUR.section===n.id?'active':'')+'"><span class="ic">'+IC[n.ic]+'</span><span class="lb">'+n.lb+'</span></button>').join('');}
+function renderDemoBanner(){
+  const b=document.getElementById('demoBanner');if(!b)return;
+  if(!S.demo||sessionStorage.getItem('demoBannerOff')==='1'){b.classList.remove('show');b.innerHTML='';return;}
+  b.classList.add('show');
+  b.innerHTML=IC.warn+'<span>نسخة تجريبية: المرضى والزيارات المعروضة بيانات افتراضية للتجربة فقط، وقاعدة الأدوية والجرعات والتفاعلات بيانات مبدئية يجب مراجعتها واعتمادها من الطبيب قبل أي استخدام فعلي. امسح البيانات التجريبية من صفحة النسخة الاحتياطية قبل إدخال مرضى حقيقيين.</span><button class="db-close" onclick="sessionStorage.setItem(\'demoBannerOff\',\'1\');renderDemoBanner()" title="إخفاء">'+IC.x+'</button>';
+}
 async function go(sec,payload){
   CUR.section=sec;
   if(payload){Object.assign(CUR,payload);}
@@ -375,6 +390,7 @@ async function go(sec,payload){
   $('#topActions').innerHTML='';
   const R={dashboard:renderDashboard,patients:renderPatients,patient:renderPatient,queue:renderQueue,drugs:renderDrugs,accounting:renderAccounting,inventory:renderInventory,whatsapp:renderWhatsApp,settings:renderSettings,backup:renderBackup,visit:renderVisit,rxedit:renderRxEdit};
   await (R[sec]||renderDashboard)();
+  renderDemoBanner();
   applyBranding();
 }
 function applyBranding(){
@@ -900,6 +916,13 @@ async function waSend(pid,tplKey,date,time,customText){
     msg.status='مُرسلة';msg.note='وضع المحاكاة: سُجلت دون إرسال فعلي';
     await dbPut('messages',msg);await loadAll();toast('سُجلت الرسالة (وضع المحاكاة)');
   }else{
+    if(!S.wa.token||!S.wa.phoneId){
+      msg.status='فاشلة';msg.note='وضع الإرسال الفعلي بدون Token أو Phone Number ID';
+      await dbPut('messages',msg);await loadAll();
+      toast('لا يمكن الإرسال الفعلي: أدخل Token وPhone Number ID في إعدادات واتساب',false);
+      if(CUR.section==='whatsapp')renderWhatsApp();
+      return;
+    }
     try{
       const res=await fetch('https://graph.facebook.com/v21.0/'+S.wa.phoneId+'/messages',{
         method:'POST',
@@ -933,6 +956,7 @@ async function renderWhatsApp(){
   <div class="card"><h2>إعدادات الربط (WhatsApp Cloud API)</h2>
     <div class="grid g2">
       <div><label>وضع التشغيل</label><select id="wa_mode"><option value="sim" ${wa.mode==='sim'?'selected':''}>محاكاة / اختبار (تسجيل دون إرسال)</option><option value="live" ${wa.mode==='live'?'selected':''}>إرسال فعلي عبر Cloud API</option></select></div>
+    <div class="alertbox orange">${IC.warn} الوضع الافتراضي هو المحاكاة (تسجيل الرسائل دون إرسال). لا تختر الإرسال الفعلي إلا بعد إدخال Token وPhone Number ID صحيحين من حسابك في Meta، لأن الرسائل ستصل فعلياً إلى هواتف المرضى. مفتاح Token سري: لا يُصدَّر مع النسخة الاحتياطية ولا تشاركه مع أحد.</div>
       <div><label>كود الدولة</label><input id="wa_cc" value="${esc(wa.cc||'20')}"></div>
       <div><label>Token (مفتاح الوصول)</label><input id="wa_token" type="password" value="${esc(wa.token||'')}"></div>
       <div><label>Phone Number ID</label><input id="wa_phoneid" value="${esc(wa.phoneId||'')}"></div>
@@ -958,6 +982,12 @@ async function renderWhatsApp(){
   </tbody></table></div>`;
 }
 async function saveWa(){
+  const chosen=$('#wa_mode').value;
+  if(chosen==='live'){
+    const t=$('#wa_token').value.trim(), ph=$('#wa_phoneid').value.trim();
+    if(!t||!ph){ toast('الإرسال الفعلي يتطلب Token وPhone Number ID معاً. بقي الوضع: محاكاة',false); $('#wa_mode').value='sim'; }
+    else if(!confirm('تفعيل الإرسال الفعلي؟ سيتم إرسال رسائل واتساب حقيقية إلى هواتف المرضى من رقم العيادة. تأكد من صحة البيانات ومن موافقة المرضى.')){ $('#wa_mode').value='sim'; }
+  }
   S.wa.mode=$('#wa_mode').value;S.wa.cc=$('#wa_cc').value.trim()||'20';
   S.wa.token=$('#wa_token').value.trim();S.wa.phoneId=$('#wa_phoneid').value.trim();
   S.wa.tpl_confirm=$('#wa_t1').value;S.wa.tpl_turn=$('#wa_t2').value;S.wa.tpl_tests=$('#wa_t3').value;S.wa.tpl_follow=$('#wa_t4').value;
@@ -1113,10 +1143,11 @@ async function renderBackup(){
   $('#view').innerHTML=`
   <div class="card"><h2>تصدير نسخة احتياطية</h2>
     <p class="muted">تصدير كل البيانات (مرضى، زيارات، روشتات، أدوية، دور، رسائل، حسابات، مخزون، ملفات) في ملف JSON واحد يمكن الاحتفاظ به كنسخة احتياطية.</p>
+    <p class="muted">لأسباب أمنية لا يتضمن التصدير مفتاح واتساب (Token) ولا Phone Number ID؛ أعد إدخالهما يدوياً بعد أي استيراد إن كنت تستخدم الإرسال الفعلي.</p>
     <div class="btnrow"><button class="btn" onclick="exportAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير كل البيانات</button></div>
   </div>
   <div class="card"><h2>استيراد نسخة احتياطية</h2>
-    <p class="muted">استيراد ملف JSON مصدّر سابقاً. <b>سيستبدل البيانات الحالية.</b></p>
+    <p class="muted">استيراد ملف JSON مصدّر سابقاً. <b>سيستبدل البيانات الحالية.</b> يتم فحص الملف أولاً، وتُحفظ نسخة أمان تلقائية من البيانات الحالية قبل الاستبدال، ويعود وضع واتساب إلى المحاكاة بعد الاستيراد.</p>
     <input type="file" accept=".json" onchange="importAll(this)">
   </div>
   <div class="card"><h2>البيانات التجريبية</h2>
@@ -1127,27 +1158,61 @@ async function renderBackup(){
     <p class="muted">المسح يحذف كل شيء نهائياً من قاعدة بيانات المتصفح. صدّر نسخة احتياطية أولاً.</p>
   </div>`;
 }
+function sanitizeSettings(st){
+  return (st||[]).map(rec=>{
+    if(rec&&rec.id==='whatsapp'){const c=Object.assign({},rec);delete c.token;delete c.phoneId;return c;}
+    return rec;
+  });
+}
 async function exportAll(){
   await loadAll();
-  const st=await dbGetAll('settings');
-  const dump={app:'gharbia-clinic',version:1,exportedAt:new Date().toISOString(),settings:st,patients:S.patients,visits:S.visits,rx:S.rx,drugs:S.drugs,queue:S.queue,messages:S.messages,expenses:S.expenses,inventory:S.inventory,invtx:S.invtx,files:S.files};
+  const st=sanitizeSettings(await dbGetAll('settings'));
+  const dump={app:'gharbia-clinic',version:1,exportedAt:new Date().toISOString(),secretsExcluded:['whatsapp.token','whatsapp.phoneId'],settings:st,patients:S.patients,visits:S.visits,rx:S.rx,drugs:S.drugs,queue:S.queue,messages:S.messages,expenses:S.expenses,inventory:S.inventory,invtx:S.invtx,files:S.files};
   const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='gharbia-clinic-backup-'+todayISO()+'.json';a.click();
-  toast('تم تصدير النسخة');
+  toast('تم تصدير النسخة (بدون مفاتيح واتساب السرية)');
 }
 async function importAll(input){
   const f=input.files[0];if(!f)return;
-  if(!confirm('استيراد النسخة سيستبدل كل البيانات الحالية. متابعة؟'))return;
+  const reset=()=>{try{input.value='';}catch(e){}};
+  let dump;
+  try{ dump=JSON.parse(await f.text()); }
+  catch(e){ toast('ملف غير صالح: ليس ملف JSON سليماً',false); reset(); return; }
+  const looksValid = dump && typeof dump==='object' && !Array.isArray(dump)
+    && (dump.app==='gharbia-clinic' || (Array.isArray(dump.patients) && Array.isArray(dump.visits) && Array.isArray(dump.settings)));
+  if(!looksValid){ toast('ملف غير صالح: ليس نسخة احتياطية من هذا التطبيق',false); reset(); return; }
+  for(const k of ['patients','visits','rx','drugs','queue','messages','expenses','inventory','invtx','files','settings']){
+    if(dump[k]!==undefined && !Array.isArray(dump[k])){ toast('ملف غير صالح: بنية البيانات غير متوقعة',false); reset(); return; }
+  }
+  if(!confirm('استيراد النسخة سيستبدل كل البيانات الحالية. سيتم أولاً تنزيل نسخة أمان من البيانات الحالية. متابعة؟')){ reset(); return; }
+  await loadAll();
+  const snap={app:'gharbia-clinic',version:1,exportedAt:new Date().toISOString(),settings:await dbGetAll('settings'),patients:S.patients,visits:S.visits,rx:S.rx,drugs:S.drugs,queue:S.queue,messages:S.messages,expenses:S.expenses,inventory:S.inventory,invtx:S.invtx,files:S.files};
   try{
-    const dump=JSON.parse(await f.text());
+    const blob=new Blob([JSON.stringify(snap)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='gharbia-clinic-safety-snapshot-'+todayISO()+'.json';a.click();
+  }catch(e){}
+  try{
     for(const s of STORES)await dbClear(s);
     for(const s of STORES){const arr=dump[s]||[];for(const item of arr)await dbPut(s,item);}
-    await loadAll();toast('تم الاستيراد');go('dashboard');
-  }catch(e){toast('ملف غير صالح: '+e,false);}
+    await loadAll();
+    S.wa.mode='sim';S.wa.token='';S.wa.phoneId='';
+    await saveSetting(S.wa);
+    await loadAll();
+    toast('تم الاستيراد، ورجع وضع واتساب إلى المحاكاة');go('dashboard');
+  }catch(e){
+    try{
+      for(const s of STORES)await dbClear(s);
+      for(const s of STORES){const arr=snap[s]||[];for(const item of arr)await dbPut(s,item);}
+      await loadAll();
+      toast('فشل الاستيراد وتمت استعادة البيانات السابقة كما كانت',false);
+    }catch(e2){ toast('فشل الاستيراد: '+e2,false); }
+  }
+  reset();
 }
 async function reseed(){if(!confirm('تحميل البيانات التجريبية سيستبدل البيانات الحالية. متابعة؟'))return;for(const s of STORES)await dbClear(s);await seedDemo();toast('تم تحميل البيانات التجريبية');go('dashboard');}
-async function wipeAll(){if(!confirm('مسح نهائي لكل البيانات؟ لا يمكن التراجع.'))return;for(const s of STORES)await dbClear(s);await loadAll();S.clinic=null;toast('تم مسح كل البيانات');go('settings');}
+async function wipeAll(){if(!confirm('مسح نهائي لكل البيانات؟ لا يمكن التراجع.'))return;for(const s of STORES)await dbClear(s);await saveSetting({id:'meta',demo:false});await loadAll();S.clinic=null;toast('تم مسح كل البيانات');go('settings');}
 
 /* ============ Init ============ */
 (async function init(){
